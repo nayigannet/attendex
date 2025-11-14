@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>AttendX — PEARL SCHOOL OF LAW</title>
+<style>
+  /* --- Color palette: light maroon, peach/orange, soft grey --- */
+  :root{
+    --maroon:#9b2b2b;     /* lighter maroon */
+    --peach:#ffb65e;      /* peach/orange */
+    --soft:#f6f6f7;       /* soft grey background */
+    --card:#ffffff;
+    --muted:#6b6b6b;
+  }
+
+  *{box-sizing:border-box;font-family:Inter, "Segoe UI", Tahoma, sans-serif}
+  body{
+    margin:0;
+    background:linear-gradient(180deg,var(--soft),#ffffff 60%);
+    color:#222;
+  }
+
+  header{
+    background:linear-gradient(90deg,var(--maroon),var(--peach));
+    color:#fff;
+    padding:28px 16px;
+    text-align:center;
+    font-family:"Brush Script MT", "Lucida Calligraphy", cursive;
+    font-size:44px;
+    letter-spacing:1px;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.18);
+  }
+  header small{display:block;font-family:Inter, sans-serif;font-size:14px;color:#ffe9c9;margin-top:6px}
+
+  /* layout */
+  .center {
+    display:flex;align-items:center;justify-content:center;height:78vh;padding:18px;
+  }
+  .card{
+    background:var(--card);
+    border-radius:12px;
+    box-shadow:0 8px 30px rgba(0,0,0,0.08);
+    padding:22px;
+    width:360px;
+    max-width:95%;
+  }
+
+  input,select,textarea,button{
+    font-size:15px;
+    padding:10px;
+    border-radius:8px;
+    border:1px solid #e0e0e0;
+    width:100%;
+  }
+  button{background:var(--maroon);color:#fff;border:none;cursor:pointer}
+  button:hover{background:var(--peach);color:#111}
+
+  .muted{color:var(--muted);font-size:13px}
+  .toggle-eye{position:relative;left:-36px;top:-42px;cursor:pointer;color:var(--muted)}
+
+  /* main app areas */
+  #app{display:none}
+  .navbar{
+    display:flex;gap:12px;align-items:center;justify-content:center;
+    background:transparent;padding:12px 10px;border-bottom:1px solid #eee;
+  }
+  .nav-btn{background:transparent;border:none;padding:8px 12px;border-radius:8px;font-weight:600;color:var(--maroon);cursor:pointer}
+  .nav-btn:hover{background:#fff8f0;color:var(--peach)}
+
+  .page{display:none;padding:18px 12px}
+  .visible{display:block}
+
+  /* rotating slider */
+  .slider{width:90%;max-width:900px;margin:12px auto;border-radius:12px;overflow:hidden;height:260px;box-shadow:0 6px 20px rgba(0,0,0,0.08)}
+  .slider img{width:100%;height:100%;object-fit:cover}
+
+  /* profile */
+  .profile-pic{width:140px;height:140px;border-radius:50%;object-fit:cover;border:4px solid var(--peach);display:block;margin:10px auto}
+  .centered{text-align:center}
+
+  /* grids/tables */
+  table{width:100%;border-collapse:collapse;margin-top:12px}
+  th,td{padding:10px;border:1px solid #eee;text-align:left;font-size:14px}
+  th{background:linear-gradient(90deg,var(--maroon),var(--peach));color:#fff}
+
+  /* admin student list */
+  .student-row{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px;border-radius:8px;margin:8px 0;background:#fff}
+  .sm{font-size:13px;color:var(--muted)}
+
+  /* small controls */
+  .row{display:flex;gap:8px}
+  .small-btn{padding:8px 10px;border-radius:8px;background:#f3f3f3;border:1px solid #e6e6e6;cursor:pointer}
+  .note{font-size:13px;color:var(--muted);margin-top:6px}
+
+  /* responsiveness */
+  @media (max-width:700px){
+    header{font-size:34px}
+    .slider{height:180px}
+    .card{width:94%}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  PEARL SCHOOL OF LAW
+  <small>For the betterment of the future leaders</small>
+</header>
+
+<!-- LOGIN -->
+<div id="loginView" class="center">
+  <div class="card">
+    <h3 style="margin:0 0 8px">Sign in to AttendX</h3>
+    <div class="muted" style="margin-bottom:12px">Use one of the default test accounts or admin to manage students</div>
+    <input id="email" placeholder="email (e.g. student1@stud.com)" />
+    <div style="position:relative">
+      <input id="password" type="password" placeholder="password" style="margin-top:8px" />
+      <span class="toggle-eye" onclick="togglePassword()">👁</span>
+    </div>
+    <button style="margin-top:12px" onclick="handleLogin()">Login</button>
+    <div class="note" style="margin-top:10px">Default admin: <b>admin@admin.com</b> / admin123</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="navbar">
+    <button class="nav-btn" onclick="navTo('home')">Home</button>
+    <button class="nav-btn" onclick="navTo('profile')">Profile</button>
+    <button class="nav-btn" onclick="navTo('reports')">Reports</button>
+    <button class="nav-btn" onclick="navTo('lecturer')">Lecturer</button>
+    <button class="nav-btn" onclick="navTo('admin')">Admin</button>
+    <button class="nav-btn" onclick="logout()">Logout</button>
+  </div>
+
+  <!-- HOME / Dashboard (rotating images + info) -->
+  <section id="home" class="page visible">
+    <div class="centered">
+      <div class="slider"><img id="slideImage" src="" alt="school slide"></div>
+      <h2 style="color:var(--maroon);margin:10px 0">Welcome to Pearl School of Law</h2>
+      <p class="muted" style="max-width:900px;margin:6px auto">A center of legal excellence — combining academic rigor, clinics, moots and a student-first approach. Explore your dashboard for attendance, classes and reports.</p>
+    </div>
+  </section>
+
+  <!-- PROFILE (students see profile & own attendance; admins/lecturers won't use this) -->
+  <section id="profile" class="page">
+    <div class="centered">
+      <img id="profilePic" class="profile-pic" src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=400&q=60" alt="profile" />
+      <h3 id="profileName">Name</h3>
+      <div class="sm" id="profileEmail">email</div>
+
+      <div style="margin-top:14px">
+        <div class="muted">Mark attendance (simulated QR / fingerprint)</div>
+        <div style="display:flex;gap:8px;justify-content:center;margin-top:8px">
+          <button onclick="studentMark('QR')">Scan QR Code</button>
+          <button onclick="studentMark('Fingerprint')">Fingerprint</button>
+        </div>
+        <div id="profileMsg" class="note"></div>
+      </div>
+
+      <div style="margin-top:18px">
+        <h4 style="margin-bottom:8px">Notifications</h4>
+        <div id="notifArea"></div>
+      </div>
+
+      <div style="margin-top:18px">
+        <h4 style="margin-bottom:8px">Your Attendance (latest)</h4>
+        <table id="studentOwnTable">
+          <tr><th>Date</th><th>Method</th></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- REPORTS: Students see only own report; Admin/Lecturer can view all -->
+  <section id="reports" class="page">
+    <div class="centered" style="flex-direction:column;align-items:stretch">
+      <h3 style="color:var(--maroon)">Attendance Reports</h3>
+
+      <!-- student: own table; admin/lecturer: controls to pick student and aggregated -->
+      <div id="studentReportArea" style="display:none">
+        <div class="note">You can only view your own attendance here.</div>
+        <table id="ownReportTable"><tr><th>Date</th><th>Method</th></tr></table>
+      </div>
+
+      <div id="staffReportArea" style="display:none">
+        <div style="display:flex;gap:8px;align-items:center">
+          <select id="reportStudentSelect"></select>
+          <button class="small-btn" onclick="renderStaffReport()">View Student</button>
+          <button class="small-btn" onclick="renderAllAggregate()">Show Aggregated</button>
+        </div>
+
+        <div id="singleStudentReport" style="margin-top:12px"></div>
+        <div id="aggregateReport" style="margin-top:12px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LECTURER: add class (date/time/room) -> sends notifications to students -->
+  <section id="lecturer" class="page">
+    <div style="max-width:720px;margin:0 auto">
+      <h3 style="color:var(--maroon)">Lecturer Panel — Schedule Class</h3>
+      <div class="muted">Add class details; all students will receive a notification.</div>
+      <div style="margin-top:12px">
+        <input id="classDate" placeholder="Date (YYYY-MM-DD)" />
+        <input id="classTime" placeholder="Time (HH:MM)" style="margin-top:8px"/>
+        <input id="classRoom" placeholder="Room" style="margin-top:8px"/>
+        <button style="margin-top:10px" onclick="lecturerAddClass()">Add Class & Notify Students</button>
+        <div id="lecturerNote" class="note"></div>
+      </div>
+
+      <div style="margin-top:18px">
+        <h4>Upcoming Classes</h4>
+        <div id="classList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADMIN: see all students, show passwords, change password, see tallies -->
+  <section id="admin" class="page">
+    <div style="max-width:900px;margin:0 auto">
+      <h3 style="color:var(--maroon)">Admin Panel — Manage Students</h3>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px">
+        <div style="flex:1;min-width:260px">
+          <div class="muted">Add student by first name(s). system will generate email firstpart@stud.com and default password <b>stud123</b></div>
+          <input id="newStudentName" placeholder="Full name (e.g. JANE DOE)" style="margin-top:10px" />
+          <button style="margin-top:8px" onclick="adminAddStudent()">Add Student</button>
+          <div class="note" id="adminAddNote"></div>
+        </div>
+
+        <div style="flex:1;min-width:260px">
+          <div style="display:flex;align-items:center;gap:8px">
+            <label><input type="checkbox" id="showPasswords" onchange="toggleShowPasswords()"> Show passwords</label>
+            <div class="muted" style="margin-left:auto">Reset a student's password below</div>
+          </div>
+
+          <div id="studentsContainer" style="margin-top:12px;max-height:360px;overflow:auto"></div>
+        </div>
+      </div>
+
+      <div style="margin-top:18px">
+        <h4>Attendance tallies (All students)</h4>
+        <div id="tallyArea"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+/* -----------------------
+   DATA: users, attendance records, classes, notifications
+   ----------------------- */
+const users = [
+  { role:'admin', name:'Admin User', email:'admin@admin.com', password:'admin123' },
+  { role:'lecturer', name:'Lecturer One', email:'lecturer1@lect.com', password:'lect123' },
+  /* preloaded students (from your list) */
+  { role:'student', name:'BEYAMBA DEUS', email:'beyamba@stud.com', password:'stud123' },
+  { role:'student', name:'KASULE BOSCO', email:'kasule@stud.com', password:'stud123' },
+  { role:'student', name:'NABACHWA JANEFRANCES', email:'nabachwa@stud.com', password:'stud123' },
+  { role:'student', name:'NAKATO MADINAH ALI', email:'nakato@stud.com', password:'stud123' },
+  { role:'student', name:'NAKAWEESI ESTHER', email:'nakaweesi@stud.com', password:'stud123' },
+  { role:'student', name:'NALUNGA ASSUMPTA', email:'nalunga@stud.com', password:'stud123' },
+  { role:'student', name:'NAMAGGA AMINAH TOMUSANGE', email:'namagga@stud.com', password:'stud123' },
+  { role:'student', name:'NAMAJWALA DAISY', email:'namajwala@stud.com', password:'stud123' },
+  { role:'student', name:'NAMAZZI JACKLINE', email:'namazzi@stud.com', password:'stud123' },
+  { role:'student', name:'NAMUTEBI CONSOLANTA', email:'namutebi@stud.com', password:'stud123' },
+  { role:'student', name:'NANNYONJO MARIA CABRINE', email:'nannyonjo@stud.com', password:'stud123' },
+  { role:'student', name:'NANTALE LETICIA HOPE', email:'nantale@stud.com', password:'stud123' },
+  { role:'student', name:'NAYIGA ANNET', email:'nayiga@stud.com', password:'stud123' },
+  { role:'student', name:'NNABYONGA EUSEBIA CM', email:'nnabyonga@stud.com', password:'stud123' }
+];
+
+let currentUser = null;
+let attendanceRecords = []; // {name,email,method,time}
+let classes = [];          // {date,time,room,addedBy}
+let notifications = {};    // email -> [ {text,time} ]
+
+// init notifications map for each student
+users.filter(u=>u.role==='student').forEach(s=>notifications[s.email]=[]);
+
+/* -----------------------
+   Utility helpers
+   ----------------------- */
+function findUserByEmail(email){ return users.find(u=>u.email.toLowerCase()===email.toLowerCase()); }
+function formatNow(){ return new Date().toLocaleString(); }
+
+/* -----------------------
+   Login & UI nav
+   ----------------------- */
+function togglePassword(){
+  const p = document.getElementById('password');
+  p.type = (p.type==='password') ? 'text' : 'password';
+}
+function handleLogin(){
+  const email = document.getElementById('email').value.trim().toLowerCase();
+  const pass = document.getElementById('password').value;
+  const user = findUserByEmail(email);
+  if(!user || user.password !== pass){ alert('Invalid credentials'); return; }
+  currentUser = user;
+  // hide login, show app
+  document.getElementById('loginView').style.display='none';
+  document.getElementById('app').style.display='block';
+  navTo('home');
+  renderForCurrent();
+  startSlider();
+}
+function logout(){
+  currentUser = null;
+  document.getElementById('app').style.display='none';
+  document.getElementById('loginView').style.display='flex';
+  // clear login fields
+  document.getElementById('email').value=''; document.getElementById('password').value='';
+}
+
+/* -----------------------
+   slider (home)
+   ----------------------- */
+const slides = [
+  "https://images.unsplash.com/photo-1581090700227-1e37b190418e?auto=format&fit=crop&w=1200&q=60",
+  "https://images.unsplash.com/photo-1515378791036-0648a3ef77b2?auto=format&fit=crop&w=1200&q=60",
+  "https://images.unsplash.com/photo-1526378725231-6f3b0f0f7f28?auto=format&fit=crop&w=1200&q=60"
+];
+let slideIndex = 0;
+let slideInterval = null;
+function startSlider(){
+  const img = document.getElementById('slideImage');
+  if(slideInterval) clearInterval(slideInterval);
+  img.src = slides[0];
+  slideIndex = 0;
+  slideInterval = setInterval(()=>{
+    slideIndex = (slideIndex+1) % slides.length;
+    img.src = slides[slideIndex];
+  },3500);
+}
+
+/* -----------------------
+   Navigation & render
+   ----------------------- */
+function navTo(pageId){
+  // hide all page sections
+  document.querySelectorAll('.page').forEach(s=>s.classList.remove('visible'));
+  const el = document.getElementById(pageId);
+  if(el) el.classList.add('visible');
+  // conditional rendering
+  if(pageId==='profile') renderProfile();
+  if(pageId==='reports') renderReportsView();
+  if(pageId==='lecturer') renderLecturerView();
+  if(pageId==='admin') renderAdminView();
+}
+
+/* Render content depending on role & currentUser */
+function renderForCurrent(){
+  // set header-like welcome
+  document.title = `AttendX — ${currentUser.name}`;
+  navTo('home');
+  // show/hide nav buttons according to role using CSS: we'll always show nav but block access on click if not allowed
+}
+
+/* -----------------------
+   Student actions: mark attendance + view notifications
+   ----------------------- */
+function studentMark(method){
+  if(!currentUser || currentUser.role!=='student'){ alert('Only students mark attendance here'); return; }
+  const time = formatNow();
+  attendanceRecords.push({name:currentUser.name,email:currentUser.email,method,time});
+  // notif for student themself
+  notifications[currentUser.email].push({text:`You marked attendance via ${method} at ${time}`,time});
+  document.getElementById('profileMsg').innerHTML = `<div style="color:green">Attendance marked (${method}) at ${time}</div>`;
+  renderProfile();
+}
+
+function renderProfile(){
+  if(!currentUser) return;
+  document.getElementById('profileName').innerText = currentUser.name;
+  document.getElementById('profileEmail').innerText = currentUser.email;
+  // notifications
+  const notifDiv = document.getElementById('notifArea');
+  notifDiv.innerHTML='';
+  const list = notifications[currentUser.email] || [];
+  if(list.length===0) notifDiv.innerHTML = '<div class="sm muted">No notifications</div>';
+  else list.slice().reverse().forEach(n=>{
+    const d = document.createElement('div');
+    d.className='notification';
+    d.textContent = `${n.text}`;
+    notifDiv.appendChild(d);
+  });
+  // own attendance table
+  const table = document.getElementById('studentOwnTable');
+  table.innerHTML = '<tr><th>Date</th><th>Method</th></tr>';
+  attendanceRecords.filter(r=>r.email===currentUser.email).slice().reverse().forEach(r=>{
+    const row = table.insertRow();
+    row.insertCell(0).textContent = r.time;
+    row.insertCell(1).textContent = r.method;
+  });
+}
+
+/* -----------------------
+   Lecturer actions: add class & notify all students
+   ----------------------- */
+function lecturerAddClass(){
+  if(!currentUser || currentUser.role!=='lecturer'){ alert('Only lecturers can add classes'); return; }
+  const d = document.getElementById('classDate').value.trim();
+  const t = document.getElementById('classTime').value.trim();
+  const r = document.getElementById('classRoom').value.trim();
+  if(!d||!t||!r){ alert('Fill date, time and room'); return; }
+  const entry = {date:d,time:t,room:r,addedBy:currentUser.name,addedAt:formatNow()};
+  classes.push(entry);
+  // notify all students
+  users.filter(u=>u.role==='student').forEach(s=>{
+    notifications[s.email].push({text:`New class by ${currentUser.name}: ${d} ${t} in ${r}`,time:formatNow()});
+  });
+  document.getElementById('lecturerNote').innerText = `Class added and notifications sent (${entry.date} ${entry.time} @ ${entry.room})`;
+  renderLecturerView();
+}
+function renderLecturerView(){
+  // show upcoming classes
+  const el = document.getElementById('classList');
+  if(classes.length===0){ el.innerHTML='<div class="sm muted">No classes scheduled</div>'; return; }
+  let html = '<table><tr><th>Date</th><th>Time</th><th>Room</th><th>Added By</th></tr>';
+  classes.slice().reverse().forEach(c=> html += `<tr><td>${c.date}</td><td>${c.time}</td><td>${c.room}</td><td>${c.addedBy}</td></tr>`);
+  html += '</table>';
+  el.innerHTML = html;
+}
+
+/* -----------------------
+   Admin actions: add student, list students, show passwords, reset password, see tallies
+   ----------------------- */
+
+function adminAddStudent(){
+  if(!currentUser || currentUser.role!=='admin'){ alert('Admins only'); return; }
+  const name = document.getElementById('newStudentName').value.trim();
+  if(!name){ alert('Enter full name'); return; }
+  const first = name.split(' ')[0].toLowerCase();
+  let email = `${first}@stud.com`;
+  // ensure unique suffix if necessary
+  let i=1;
+  while(findUserByEmail(email)){ email = `${first}${i}@stud.com`; i++; }
+  const newStudent = {role:'student',name:name,email:email,password:'stud123'};
+  users.push(newStudent);
+  notifications[email]=[];
+  document.getElementById('adminAddNote').innerText = `Added ${name} (${email}) with default password stud123`;
+  document.getElementById('newStudentName').value='';
+  renderAdminView();
+}
+
+function renderAdminView(){
+  if(!currentUser || currentUser.role!=='admin'){ document.getElementById('admin').style.display='none'; return; }
+  // show students
+  const container = document.getElementById('studentsContainer');
+  container.innerHTML='';
+  users.filter(u=>u.role==='student').forEach(s=>{
+    const showPwd = document.getElementById('showPasswords') && document.getElementById('showPasswords').checked;
+    const pwdText = showPwd ? s.password : '••••••';
+    const div = document.createElement('div');
+    div.className='student-row';
+    div.innerHTML = `<div style="flex:1">
+        <div><strong style="color:var(--maroon)">${s.name}</strong></div>
+        <div class="sm">${s.email}</div>
+      </div>
+      <div style="width:230px;display:flex;gap:8px;align-items:center;justify-content:flex-end">
+        <div class="sm">pwd: <span id="pw-${s.email.replace(/[@.]/g,'')}">${pwdText}</span></div>
+        <input placeholder="new pwd" id="reset-${s.email.replace(/[@.]/g,'')}" style="width:120px"/>
+        <button class="small-btn" onclick="resetPwd('${s.email.replace(/[@.]/g,'')}')">Reset</button>
+      </div>`;
+    container.appendChild(div);
+  });
+  renderTally();
+}
+
+function toggleShowPasswords(){
+  renderAdminView();
+}
+
+function resetPwd(keyed){
+  const el = document.getElementById('reset-'+keyed);
+  const newPwd = el.value.trim();
+  if(!newPwd){ alert('Enter new password'); return; }
+  const email = keyed.replace(/___/g,'.').replace(/at/g,'@'); // not used but kept flexible
+  // find user by matching key
+  const target = users.find(u=>u.email.replace(/[@.]/g,'')===keyed);
+  if(!target) { alert('User not found'); return; }
+  target.password = newPwd;
+  document.getElementById('adminAddNote').innerText = `Password for ${target.email} changed.`;
+  renderAdminView();
+}
+
+/* -----------------------
+   Reports: student-only own, staff can select
+   ----------------------- */
+function renderReportsView(){
+  if(!currentUser) return;
+  // student sees own
+  if(currentUser.role==='student'){
+    document.getElementById('studentReportArea').style.display='block';
+    document.getElementById('staffReportArea').style.display='none';
+    const table = document.getElementById('ownReportTable');
+    table.innerHTML = '<tr><th>Date/Time</th><th>Method</th></tr>';
+    attendanceRecords.filter(r=>r.email===currentUser.email).slice().reverse().forEach(r=>{
+      const row = table.insertRow();
+      row.insertCell(0).textContent = r.time;
+      row.insertCell(1).textContent = r.method;
+    });
+  } else {
+    // staff
+    document.getElementById('studentReportArea').style.display='none';
+    document.getElementById('staffReportArea').style.display='block';
+    // populate select with students
+    const sel = document.getElementById('reportStudentSelect');
+    sel.innerHTML = '';
+    users.filter(u=>u.role==='student').forEach(s=>{
+      const opt = document.createElement('option'); opt.value=s.email; opt.text = `${s.name} — ${s.email}`; sel.appendChild(opt);
+    });
+    // clear report areas
+    document.getElementById('singleStudentReport').innerHTML='';
+    document.getElementById('aggregateReport').innerHTML='';
+  }
+}
+
+function renderStaffReport(){
+  const email = document.getElementById('reportStudentSelect').value;
+  const person = findUserByEmail(email);
+  const recs = attendanceRecords.filter(r=>r.email===email);
+  let html = `<h4>${person.name} (${email})</h4>`;
+  if(recs.length===0) html += '<div class="sm muted">No attendance records</div>';
+  else {
+    html += '<table><tr><th>Time</th><th>Method</th></tr>';
+    recs.slice().reverse().forEach(r=> html += `<tr><td>${r.time}</td><td>${r.method}</td></tr>`);
+    html += '</table>';
+  }
+  document.getElementById('singleStudentReport').innerHTML = html;
+}
+
+function renderAllAggregate(){
+  // show tally table (name, email, total present, last present)
+  let html = '<table><tr><th>Student</th><th>Email</th><th>Total Present</th><th>Last Present</th></tr>';
+  users.filter(u=>u.role==='student').forEach(s=>{
+    const recs = attendanceRecords.filter(r=>r.email===s.email);
+    const total = recs.length;
+    const last = total? recs[recs.length-1].time : '—';
+    html += `<tr><td>${s.name}</td><td>${s.email}</td><td>${total}</td><td>${last}</td></tr>`;
+  });
+  html += '</table>';
+  document.getElementById('aggregateReport').innerHTML = html;
+}
+
+/* used also by admin main page to show tally summary */
+function renderTally(){
+  const area = document.getElementById('tallyArea');
+  let html = '<table><tr><th>Student</th><th>Email</th><th>Present Count</th></tr>';
+  users.filter(u=>u.role==='student').forEach(s=>{
+    const count = attendanceRecords.filter(r=>r.email===s.email).length;
+    html += `<tr><td>${s.name}</td><td>${s.email}</td><td>${count}</td></tr>`;
+  });
+  html += '</table>';
+  area.innerHTML = html;
+}
+
+/* helper to find by email quickly */
+function findUserByEmail(email){ return users.find(u=>u.email.toLowerCase()===String(email).toLowerCase()); }
+
+/* -----------------------
+   Initial render helpers (when user logs in)
+   ----------------------- */
+function renderAdminView(){ navTo('admin'); renderAdminView(); } // placeholder to satisfy earlier calls (unused)
+function renderLecturerView(){ navTo('lecturer'); renderLecturerView(); } // placeholder (unused)
+
+/* To avoid recursive names (small wrappers) */
+function renderAdminViewWrapper(){ // explicitly render admin (used earlier)
+  navTo('admin');
+  renderAdminViewActual();
+}
+function renderAdminViewActual(){
+  // called from nav function when we want to actually build admin content
+  if(!currentUser || currentUser.role!=='admin') return alert('Admins only');
+  // build students list
+  const container = document.getElementById('studentsContainer');
+  container.innerHTML='';
+  users.filter(u=>u.role==='student').forEach(s=>{
+    const key = s.email.replace(/[@.]/g,'_');
+    const showPwd = document.getElementById('showPasswords') && document.getElementById('showPasswords').checked;
+    const pwdText = showPwd ? s.password : '••••••';
+    const block = document.createElement('div');
+    block.className='student-row';
+    block.innerHTML = `
+      <div style="flex:1">
+        <div><strong style="color:var(--maroon)">${s.name}</strong></div>
+        <div class="sm">${s.email}</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div class="sm">pwd: <span id="pwd_${key}">${pwdText}</span></div>
+        <input id="newpwd_${key}" placeholder="new pwd" style="width:120px"/>
+        <button class="small-btn" onclick="adminResetPwd('${key}')">Reset</button>
+      </div>`;
+    container.appendChild(block);
+  });
+  renderTally();
+}
+
+function adminResetPwd(key){
+  const input = document.getElementById('newpwd_'+key);
+  const newPwd = input.value.trim();
+  if(!newPwd) return alert('Enter new password');
+  const target = users.find(u=>u.email.replace(/[@.]/g,'_')===key);
+  if(!target) return alert('User not found');
+  target.password = newPwd;
+  document.getElementById('adminAddNote').innerText = `Password for ${target.email} updated.`;
+  renderAdminViewActual();
+}
+
+/* to ensure admin nav renders freshly */
+function renderAdminView(){
+  renderAdminViewActual();
+}
+
+/* final renderReportsView uses the same function earlier; adjust for role */
+function renderReportsView(){
+  if(!currentUser) return;
+  if(currentUser.role==='student'){
+    document.getElementById('studentReportArea').style.display='block';
+    document.getElementById('staffReportArea').style.display='none';
+    // fill own
+    const table=document.getElementById('ownReportTable');
+    table.innerHTML = '<tr><th>Date/Time</th><th>Method</th></tr>';
+    attendanceRecords.filter(r=>r.email===currentUser.email).slice().reverse().forEach(r=>{
+      const row = table.insertRow();
+      row.insertCell(0).textContent = r.time;
+      row.insertCell(1).textContent = r.method;
+    });
+  } else {
+    document.getElementById('studentReportArea').style.display='none';
+    document.getElementById('staffReportArea').style.display='block';
+    // fill selection
+    const sel = document.getElementById('reportStudentSelect');
+    sel.innerHTML='';
+    users.filter(u=>u.role==='student').forEach(s=>{
+      const opt = document.createElement('option'); opt.value=s.email; opt.text = `${s.name} — ${s.email}`; sel.appendChild(opt);
+    });
+    document.getElementById('singleStudentReport').innerHTML='';
+    document.getElementById('aggregateReport').innerHTML='';
+  }
+}
+
+/* small wrapper for admin nav click actions */
+document.querySelectorAll('.nav-btn').forEach(b=>{
+  b.addEventListener('click', ()=>{ 
+    // hide admin-only or lecturer-only content handled in navTo
+  });
+});
+
+/* prevent accidental undefined calls */
+function renderAdminViewActualIfNeeded(){ if(currentUser && currentUser.role==='admin') renderAdminViewActual(); }
+
+/* ensure admin render updated on toggling show password */
+document.getElementById('showPasswords') && document.getElementById('showPasswords').addEventListener('change', ()=>renderAdminViewActual());
+
+/* small initial dataset: build notifications map (already done above) */
+users.filter(u=>u.role==='student').forEach(s=>{ if(!notifications[s.email]) notifications[s.email]=[]; });
+
+/* Helper: when page is switched to profile, call renderProfile etc. Use navTo to ensure calling logic */
+function renderProfile(){ navTo('profile'); renderProfileActual(); }
+function renderProfileActual(){
+  if(currentUser && currentUser.role==='student') renderProfile();
+}
+
+/* Some wiring: when nav buttons are used, ensure pages render correctly */
+function navTo(pageId){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('visible'));
+  document.getElementById(pageId).classList.add('visible');
+  // role guards and render
+  if(pageId==='profile' && currentUser) renderProfile();
+  if(pageId==='reports') renderReportsView();
+  if(pageId==='lecturer') {
+    if(currentUser && currentUser.role!=='lecturer') { if(currentUser.role!=='admin') alert('Lecturers only'); }
+    renderLecturerView();
+  }
+  if(pageId==='admin') {
+    if(!currentUser || currentUser.role!=='admin'){ alert('Admins only'); return; }
+    renderAdminViewActual();
+  }
+}
+
+/* Because some functions reference others before declaration in this single-file flow,
+   attach a few safe defaults to window for interactive use */
+window.findUserByEmail = findUserByEmail;
+window.adminAddStudent = adminAddStudent;
+window.lecturerAddClass = lecturerAddClass;
+window.studentMark = studentMark;
+window.handleLogin = handleLogin;
+window.togglePassword = togglePassword;
+window.logout = logout;
+window.navTo = navTo;
+window.renderReportsView = renderReportsView;
+window.renderAdminView = renderAdminView;
+window.adminResetPwd = adminResetPwd;
+
+/* End of script */
+</script>
+</body>
+</html>
